@@ -10,3 +10,6 @@ python3 app.py
 ```
 
 By default, there is one pool, and arbitrary number of pools can be added.  You should rename each pool as that is the name you will use for connecting.  Pascal case is loosely enforced on the pool names.  In short, when saving it removes spaces and capitalizes words.  After choosing a directory, you can select a YAML and add it to a pool with its corresponding plus icon.  The X deletes the currently selected game from that pool.  The trash icon removes that pool.
+
+<img width="756" height="590" alt="image" src="https://github.com/user-attachments/assets/ecb056df-c261-4b08-bb45-e81cc698fb39" />
+
