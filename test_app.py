@@ -163,13 +163,30 @@ class GenerateYamlTests(unittest.TestCase):
             self.assertIn('\n---\n', output)
             parsed = list(yaml.safe_load_all(output))
             self.assertEqual(parsed[0], {
-                'name': 'Pool one', 'descriptions': 'Random choice from the pool below',
+                'name': 'PoolOne', 'descriptions': 'Random choice from the pool below',
                 'game': {'A: Game': 1, 'Second': 1},
                 'A: Game': {'game': 'A: Game', 'name': 'Player', 'options': {'setting': 2}},
                 'Second': {'game': 'Second', 'items': ['one', 'two']},
             })
-            self.assertEqual(parsed[1]['name'], 'Pool two')
+            self.assertEqual(parsed[1]['name'], 'PoolTwo')
             self.assertEqual(parsed[1]['game'], {'Second': 1})
+
+    def test_pool_names_are_converted_to_pascal_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'input.yaml'
+            path.write_text('game: Example\n', encoding='utf-8')
+            names = ('my_pool-name', 'AlreadyPascalCase', 'éclair_2 café', 'Pool2')
+            documents = pool_documents([(name, [path]) for name in names])
+            self.assertEqual([document['name'] for document in documents],
+                             ['MyPoolName', 'AlreadyPascalCase', 'Éclair2Café', 'Pool2'])
+
+    def test_pool_names_must_start_with_a_letter(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'input.yaml'
+            path.write_text('game: Example\n', encoding='utf-8')
+            for name in ('', '   ', '123 Pool', '_-42pool'):
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'Pool name'):
+                    pool_documents([(name, [path])])
 
     def test_invalid_pools_and_game_names(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -198,13 +215,33 @@ class GenerateYamlTests(unittest.TestCase):
             self.assertFalse(output.exists())
             with patch('app.select_save_file', return_value=str(output)):
                 Application.generate_yaml(app)
-            self.assertEqual(yaml.safe_load(output.read_text(encoding='utf-8'))['game'], {'Example': 1})
+            saved = yaml.safe_load(output.read_text(encoding='utf-8'))
+            self.assertEqual(saved['game'], {'Example': 1})
+            self.assertEqual(saved['name'], 'MyPool')
             self.remember.assert_called_once_with('save_directory', output.parent)
             with patch('app.select_save_file', return_value=str(source)), \
                     patch('app.messagebox.showerror') as error:
                 Application.generate_yaml(app)
             error.assert_called_once()
             self.assertEqual(source.read_text(encoding='utf-8'), 'game: Example\n')
+
+    def test_invalid_pool_name_does_not_open_picker_or_overwrite_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'input.yaml'
+            source.write_text('game: Example\n', encoding='utf-8')
+            output = Path(directory) / 'output.yaml'
+            output.write_text('original', encoding='utf-8')
+            app = Mock()
+            pool = Mock()
+            pool.name.get.return_value = '123 Pool'
+            pool.paths = [source]
+            app.pools.winfo_children.return_value = [pool]
+            with patch('app.select_save_file') as picker, \
+                    patch('app.messagebox.showerror') as error:
+                Application.generate_yaml(app)
+            picker.assert_not_called()
+            error.assert_called_once()
+            self.assertEqual(output.read_text(encoding='utf-8'), 'original')
 
     @patch('app.sys.platform', 'linux')
     def test_existing_output_requires_confirmation(self):

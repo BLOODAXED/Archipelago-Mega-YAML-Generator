@@ -110,7 +110,8 @@ def pool_documents(pools):
     for name, paths in pools:
         if not paths:
             raise ValueError(f'Pool "{name}" is empty.')
-        document = {'name': name, 'descriptions': 'Random choice from the pool below', 'game': {}}
+        document = {'name': name.title().title().replace(" ",""),
+                    'descriptions': 'Random choice from the pool below', 'game': {}}
         for path in paths:
             with Path(path).open(encoding='utf-8-sig') as file:
                 data = yaml.safe_load(file)
