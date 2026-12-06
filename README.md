@@ -1,4 +1,4 @@
-# Mega YAML Maker
+# Mega YAML Maker for Archipelago
 
 The goal of this tool is to concatenate multiple Archipelago YAML files together to make a "Mega YAML" that will randomly pick one of the games in the pool for you to play.  This way you can keep each individual YAML separate and only drop in what you want, when you want it.  Also supports multiple pools if you want to play multiple games with potentially different lists.  Code is AI assisted, however it is still ultimately designed, managed, tested, confirmed and signed off by myself. 
 
