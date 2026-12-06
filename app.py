@@ -331,7 +331,7 @@ class Application(ttk.Frame):
 
 def main():
     root = tk.Tk()
-    root.title('YAML File Browser')
+    root.title('Mega YAML Maker')
     icon = tk.PhotoImage(master=root, file=str(Path(__file__).with_name('icon.png')))
     root.iconphoto(True, icon)
     root.geometry('600x400')
